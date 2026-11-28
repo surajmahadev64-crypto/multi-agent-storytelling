@@ -1,0 +1,122 @@
+TEAM GUIDE — WHAT TO BUILD AND HOW TO CONNECT IT
+
+WHAT WE ARE BUILDING
+
+Four agents write and review story scenes. PostgreSQL saves accepted scenes, and readers see the same shared story.
+
+Person 1 owns the complete app. Persons 2–4 build the cloud environment around it. Each person designs, builds, tests and explains their own part.
+
+App repository
+https://github.com/surajmahadev64-crypto/multi-agent-storytelling
+
+Follow START HERE.txt in the repository to try the app locally. The Docker setup uses sample replies. Person 1 connects real Vertex AI generation after the cloud account is ready.
+
+VERTEX AI IS WAITING FOR THE CLOUD ACCOUNT
+
+Vertex AI is billable. The cloud team will supply the GCP project, enable the API and grant access after setting up the account and confirming applicable free-credit coverage. Person 1 will then connect the app to that project. Until those details arrive, use simulated mode locally.
+
+USE THESE SHARED SETTINGS
+
+The cloud team supplies the project and region and confirms these settings before creation. Share any change with everyone.
+
+GCP project       YOUR_GCP_PROJECT_ID — supplied by the cloud team
+Region            YOUR_GCP_REGION — supplied by the cloud team
+VM layout         Three private VMs, one in each available zone
+Cluster           K3s, all three nodes participating in its control plane
+App namespace     story
+Monitoring space  monitoring
+Database          PostgreSQL 16, database name story
+Web deployment    web, two replicas, port 8080
+Worker names      plot, character, dialogue, critic
+Worker replicas   Start with one per role, scale up to two per role
+Worker metrics    Port 9101
+
+Use the actual resource names returned by their owners.
+
+PERSON 1 — APP AND FINAL CHECK
+
+1. Maintain the app, agent behaviour and database schema.
+2. Confirm the shared settings and give the team the app image version to deploy.
+3. Build and publish that image once Person 3 supplies the registry.
+4. Wait for the cloud team’s project and authorised identity, then connect and check Vertex AI.
+5. After deployment, check generation, review, revision, shared readers and saved story state.
+
+Give the team the image version and app settings from CLOUD HANDOFF.txt.
+
+PERSON 2 — NETWORK, VMS AND PRIVATE ACCESS
+
+Create the private VPC, subnet, three private VMs, NAT, firewalls and IAP access. Check costs against the shared credit budget.
+
+Agree required ports with Persons 3 and 4. Configure the node identity and agreed model/image permissions. Person 4 owns the Cloud SQL private service connection.
+
+Return these details in a short HANDOFF.txt beside your configuration.
+
+  Project, region and three zones
+  VPC and subnet references
+  VM names, private IPs and attached identity
+  Command for connecting to each VM through IAP
+  Connectivity results and your resource-removal command
+
+PERSON 3 — CLUSTER, APP DEPLOYMENT AND SCALING
+
+Install and join K3s on Person 2's VMs. Create the app image registry and give its address to Person 1. Configure image pulling with Person 2.
+
+Deploy web and four worker roles. Use a Kubernetes Secret for Person 4's database settings. Configure probes, resources, placement and private access. Initialise Person 1's schema before starting workers and reader traffic.
+
+Add KEDA scaling using the queue query in CLOUD HANDOFF.txt. Person 4 owns monitoring.
+
+Return these details in HANDOFF.txt beside your configuration.
+
+  Cluster access instructions and image registry address
+  Deployed image tag or digest
+  App service address and a working private browser-access command
+  Node readiness and pod placement output
+  Actual replica changes under load and worker replacement results
+  Your resource-removal command
+
+PERSON 4 — PRIVATE DATABASE AND MONITORING
+
+Create Cloud SQL PostgreSQL with a private address, regional high availability and backups. Create database story and its application user. Configure the private service connection using Person 2's VPC output.
+
+Give Person 3 the encrypted connection settings through the agreed secret mechanism. On the cluster, deploy Prometheus and Grafana and configure metric collection and dashboards.
+
+Return these details in HANDOFF.txt beside your configuration.
+
+  Database instance, database name and connection method
+  How Person 3 retrieves the connection secret
+  Private connectivity and persistence results
+  Backup settings and the measured failover result
+  Dashboard access instructions and metric screenshots
+  Your resource-removal command
+
+PUT YOUR WORK IN THESE FOLDERS
+
+Use your own Git branch and add your files under the following proposed paths.
+
+  cloud/person2-network/
+  cloud/person3-cluster/
+  cloud/person4-data-monitoring/
+
+Each folder should contain configuration, HANDOFF.txt, run instructions and actual results. Include the inputs your configuration expects. Keep passwords, credentials and Terraform state outside Git.
+
+Person 1 owns app/ and its schema. Each cloud owner keeps their infrastructure state separate and passes documented outputs to the next owner.
+
+CONNECT EVERYTHING IN THIS ORDER
+
+1. Person 1 confirms app requirements. The cloud team supplies project, region and account access.
+2. Person 2 creates the network and VMs and shares the outputs.
+3. Person 3 builds the cluster while Person 4 builds the database.
+4. Person 3 creates the registry. Person 1 publishes the app image.
+5. Person 4 supplies database settings. Person 3 applies the secret, initialises the schema and deploys the app.
+6. Person 4 connects monitoring. Person 1 runs the full app check.
+7. Together, run scaling and failure checks one at a time and save the results.
+
+While waiting for cloud dependencies, Person 3 can prepare cluster and deployment files using a sample container. Person 4 can prepare database configuration and dashboard queries using sample data.
+
+FINAL GROUP CHECK
+
+Show real AI generation, reviews, a revision, matching readers, three-node placement, scaling and recovery. Record actual outcomes and label controlled demonstrations.
+
+Check an existing story before and after each failure, then request a new scene. Save commands, outputs, screenshots and the image version in one evidence folder.
+
+After recording, Person 3 removes app workloads and scaling. Person 4 removes monitoring and database resources and their private service connection. Person 3 completes cluster cleanup. Person 2 then removes VMs and networking. Person 1 checks the final resource inventory with the owners.
