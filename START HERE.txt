@@ -29,7 +29,9 @@ Stop the app
 Saved rooms remain available after restarting.
 For errors, run docker compose logs --tail=50.
 
-Real AI stories — Person 1
+Real AI stories — after the cloud account is ready
+
+Vertex AI is billable. The cloud team will supply the GCP project, enable the API and grant access after setting up the account and confirming applicable free-credit coverage. Person 1 will then connect the app to that project. Until those details arrive, use simulated mode locally.
 
 Use Python 3.11+ and install PostgreSQL tools and Google Cloud CLI.
 Make initdb and pg_ctl available on PATH. From the repository root, run these commands on Mac or Linux.
@@ -37,11 +39,11 @@ Make initdb and pg_ctl available on PATH. From the repository root, run these co
    python3 -m venv .venv
    .venv/bin/python -m pip install -r app/requirements-lock.txt
    gcloud auth application-default login
-   gcloud auth application-default set-quota-project YOUR_PROJECT
-   .venv/bin/python run_local.py --mode live --project YOUR_PROJECT --model MODEL_ID
+   gcloud auth application-default set-quota-project YOUR_GCP_PROJECT_ID
+   .venv/bin/python run_local.py --mode live --project YOUR_GCP_PROJECT_ID --model MODEL_ID
 
-Replace YOUR_PROJECT and MODEL_ID with your project and an accessible Gemini model.
-Enable Vertex AI and give your Google identity permission to call it.
+Replace YOUR_GCP_PROJECT_ID and MODEL_ID with the values supplied by the cloud team.
+Use the authorised Google identity and confirmed project for both commands.
 Stop the Docker deployment first to free port 8080.
 Open http://localhost:8080 and generate a scene. Press Ctrl-C to stop the native app.
 

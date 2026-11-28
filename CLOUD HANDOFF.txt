@@ -1,8 +1,12 @@
 CLOUD TEAM TASKS
 
 Person 1 — Application
-Own the complete app, real AI connection, container image and schema.
+Own the complete app, container image and schema. Connect Vertex AI after the cloud team supplies the project and access.
 Check story behaviour after cloud deployment.
+
+Cloud account setup
+Vertex AI is billable. The cloud team will supply the GCP project, enable the API and grant access after setting up the account and confirming applicable free-credit coverage. Person 1 will then connect the app to that project. Until those details arrive, use simulated mode locally.
+Use YOUR_GCP_PROJECT_ID and YOUR_GCP_REGION as placeholders until the cloud team supplies them.
 
 Person 2 — Private network and VMs
 Build the private GCP network, three VMs across three zones, firewalls, outbound NAT and IAP access.
