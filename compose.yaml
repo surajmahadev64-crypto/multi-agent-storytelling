@@ -1,0 +1,72 @@
+name: person1-story
+
+x-application: &application
+  build: ./app
+  image: person1-story:local
+  environment: &environment
+    DATABASE_URL: postgresql://story:local-story-password@database:5432/story
+    MODEL_MODE: simulated
+    SIMULATED_DELAY: "0.04"
+  depends_on:
+    schema:
+      condition: service_completed_successfully
+
+x-worker: &worker
+  <<: *application
+  command: [python, agent.py]
+
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: story
+      POSTGRES_PASSWORD: local-story-password
+      POSTGRES_DB: story
+    volumes:
+      - story-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U story -d story"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  schema:
+    <<: *application
+    command: [python, -c, "import story; story.initialize()"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  web:
+    <<: *application
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8080/ready', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  plot:
+    <<: *worker
+    environment:
+      <<: *environment
+      ROLE: plot
+  character:
+    <<: *worker
+    environment:
+      <<: *environment
+      ROLE: character
+  dialogue:
+    <<: *worker
+    environment:
+      <<: *environment
+      ROLE: dialogue
+  critic:
+    <<: *worker
+    environment:
+      <<: *environment
+      ROLE: critic
+
+volumes:
+  story-data:

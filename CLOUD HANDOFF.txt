@@ -1,0 +1,59 @@
+CLOUD TEAM TASKS
+
+Person 1 — Application
+Own the complete app, real AI connection, container image and schema.
+Check story behaviour after cloud deployment.
+
+Person 2 — Private network and VMs
+Build the private GCP network, three VMs across three zones, firewalls, outbound NAT and IAP access.
+Give Persons 3 and 4 the VM names, private IPs, network/subnet references and connection instructions.
+Check connectivity and VM recovery.
+
+Person 3 — Kubernetes deployment
+Install K3s on the VMs. Deploy two web replicas and one worker per role.
+Use Person 4's database connection and add scaling from one to two workers per role.
+Check placement, scaling and replacement of interrupted workers.
+Give Person 1 the private app access instructions and deployment configuration.
+
+Person 4 — Database and monitoring
+Create private Cloud SQL PostgreSQL 16 with regional high availability and backups.
+Give Person 3 the database settings through the agreed secret mechanism.
+Deploy Prometheus and Grafana. Check persistence and database failover.
+Share dashboard access instructions and actual results.
+
+Deployment settings
+
+Build one image from app/ and use it for the web service, schema setup and all workers.
+
+   docker build -t STORY_IMAGE ./app
+
+The default image command starts the web service on port 8080.
+Workers start with python agent.py and expose metrics on port 9101.
+Run schema setup before starting the application workloads.
+
+   python -c 'import story; story.initialize()'
+
+Required settings
+DATABASE_URL — private PostgreSQL connection with encrypted transport.
+ROLE — plot, character, dialogue or critic for each worker.
+MODEL_MODE — simulated for sample replies, live for Vertex AI.
+PROJECT — GCP project for live calls.
+MODEL — accessible Gemini model ID for live calls.
+
+Live workers need a Google identity with Vertex AI invocation permission and outbound HTTPS access.
+Keep connection credentials in the agreed Kubernetes secret.
+Web readiness is GET /ready on port 8080.
+Scrape web /metrics/ and worker /metrics.
+Worker metrics include story_worker_tasks_total and story_inference_seconds.
+
+Scaling signal
+Use the following query for each role, replacing plot with that role.
+
+   SELECT count(*) FROM jobs j JOIN turns t ON j.turn_id=t.id
+   WHERE j.role='plot' AND j.result IS NULL AND t.status='pending'
+     AND (j.expires IS NULL OR j.expires < now());
+
+Use a target of one eligible queued job per worker, minimum one and maximum two replicas.
+
+Everyone shares configuration, run instructions and actual results.
+Person 1 checks the saved story before and after the combined recovery checks.

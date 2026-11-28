@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Story room</title>
+<style>body{max-width:48rem;margin:8vh auto;padding:1.5rem;background:#fbf9f4;color:#273537;font:18px/1.6 Georgia,serif}button,input{font:inherit;padding:.45rem .75rem}input{width:65%}button{background:#254e48;color:white;border:0;cursor:pointer}small,details{font-family:system-ui}p{white-space:pre-wrap}</style>
+<h1>Story room</h1><form id="create"><label>Story premise<br><input id="premise" maxlength="2000" required></label> <button>Create room</button></form><section id="book" hidden><small>Share this room using its browser address.</small><h2 id="title"></h2><article id="scenes"></article><button id="advance">Generate next scene</button><p id="state" role="status"></p><details><summary>Agent decisions</summary><p id="reviews"></p></details></section>
+<script>
+const el=id=>document.getElementById(id);
+async function request(url,body){const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});if(!r.ok)throw Error('Request failed ('+r.status+')');return r.json()}
+const room=location.hash.slice(1);let version=0;
+function scene(s){const p=document.createElement('p');p.textContent=s;el('scenes').append(p)}
+el('create').onsubmit=async e=>{e.preventDefault();try{const r=await request('/rooms',{premise:el('premise').value});location.hash=r.id;location.reload()}catch(e){alert(e.message)}};
+async function openRoom(){const url='/rooms/'+room;const r=await request(url);el('create').hidden=true;el('book').hidden=false;el('title').textContent=r.premise;r.scenes.forEach(scene);version=r.version;const feed=new EventSource(url+'/events?since='+version);feed.onmessage=e=>{const row=JSON.parse(e.data);if(row.version>version){scene(row.scene);version=row.version}};
+el('advance').onclick=async()=>{el('advance').disabled=true;try{const t=await request(url+'/turns',{request_id:crypto.randomUUID()});for(;;){const s=await request('/turns/'+t.id);el('state').textContent=s.status;el('reviews').textContent=s.decisions.map(d=>d.role+' · '+d.phase+' · '+(d.result?.feedback??(d.result?'complete':'pending'))).join('\n');if(s.status!=='pending')break;await new Promise(r=>setTimeout(r,1200))}}catch(e){el('state').textContent=e.message}finally{el('advance').disabled=false}}}
+if(room)openRoom().catch(e=>alert(e.message));
+</script></html>
