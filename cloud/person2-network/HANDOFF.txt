@@ -1,0 +1,75 @@
+PERSON 2 — GCP INFRASTRUCTURE HANDOFF
+Date: 1 December 2026
+Contributor: Afifa Iram
+
+1. GCP PROJECT
+Project ID: project-775eb207-4a1f-4ed1-99c
+Region: europe-west1
+
+2. NETWORK
+VPC: story-private-vpc
+Subnet: story-private-subnet
+CIDR: 10.40.0.0/24
+Private Google Access: Enabled
+Cloud Router: story-nat-router
+Cloud NAT: story-private-egress-nat
+NAT allocation: Automatic
+
+3. VIRTUAL MACHINES
+All VMs use e2-standard-2, Ubuntu 22.04 and 30 GB pd-balanced disks.
+All VMs are private and have no external IP.
+
+story-node-1
+Zone: europe-west1-b
+Private IP: 10.40.0.2
+Status: RUNNING
+
+story-node-2
+Zone: europe-west1-c
+Private IP: 10.40.0.3
+Status: RUNNING
+
+story-node-3
+Zone: europe-west1-d
+Private IP: 10.40.0.4
+Status: RUNNING
+
+4. SERVICE ACCOUNT
+story-node@project-775eb207-4a1f-4ed1-99c.iam.gserviceaccount.com
+
+Roles:
+- roles/logging.logWriter
+- roles/monitoring.metricWriter
+
+5. FIREWALL
+IAP SSH ingress:
+Source: 35.235.240.0/20
+Protocol: TCP
+Port: 22
+
+Internal ingress:
+Source: 10.40.0.0/24
+Protocol: All
+
+6. SSH ACCESS THROUGH IAP
+gcloud compute ssh story-node-1 --zone=europe-west1-b --project=project-775eb207-4a1f-4ed1-99c --tunnel-through-iap
+
+gcloud compute ssh story-node-2 --zone=europe-west1-c --project=project-775eb207-4a1f-4ed1-99c --tunnel-through-iap
+
+gcloud compute ssh story-node-3 --zone=europe-west1-d --project=project-775eb207-4a1f-4ed1-99c --tunnel-through-iap
+
+7. VERIFICATION RESULTS
+- Terraform apply: successful, 12 resources created in total.
+- gcloud compute instances list: all three VMs RUNNING.
+- IAP SSH to story-node-1: successful; hostname returned story-node-1.
+- Outbound HTTPS from story-node-1 to www.google.com: successful; HTTP/2 200.
+- All three VMs confirmed to have no external IP.
+- SSH and NAT tests above were performed on story-node-1 only.
+
+8. TERRAFORM
+Configuration directory: cloud/person2-network/terraform
+Local terraform.tfvars and Terraform state must not be committed.
+Use terraform output to inspect deployed outputs.
+Use terraform destroy only with team approval.
+
+Handoff prepared by: Afifa Iram
