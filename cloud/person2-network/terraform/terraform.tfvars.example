@@ -1,0 +1,26 @@
+# Replace these placeholders with values supplied by the cloud team.
+# Never commit real credentials or private keys.
+
+project_id = "YOUR_GCP_PROJECT_ID"
+region     = "YOUR_GCP_REGION"
+
+zones = [
+  "YOUR_GCP_REGION-a",
+  "YOUR_GCP_REGION-b",
+  "YOUR_GCP_REGION-c"
+]
+
+machine_type       = "e2-standard-2"
+boot_disk_size_gb = 30
+
+network_name = "story-private-vpc"
+subnet_name  = "story-private-subnet"
+subnet_cidr  = "10.40.0.0/24"
+
+node_service_account_id = "story-node"
+
+# Set this only when the registry project is confirmed.
+artifact_registry_project_id = ""
+
+# Enable only after the cloud team approves Vertex AI permissions.
+grant_vertex_ai_user = false
