@@ -32,9 +32,9 @@ resource "google_compute_router_nat" "private" {
 }
 
 resource "google_compute_firewall" "iap_ssh" {
-  name      = "story-allow-iap-ssh"
-  network   = google_compute_network.private.name
-  direction = "INGRESS"
+  name          = "story-allow-iap-ssh"
+  network       = google_compute_network.private.name
+  direction     = "INGRESS"
   source_ranges = ["35.235.240.0/20"]
   target_tags   = ["story-node"]
 
@@ -45,9 +45,9 @@ resource "google_compute_firewall" "iap_ssh" {
 }
 
 resource "google_compute_firewall" "internal" {
-  name      = "story-allow-internal-subnet"
-  network   = google_compute_network.private.name
-  direction = "INGRESS"
+  name          = "story-allow-internal-subnet"
+  network       = google_compute_network.private.name
+  direction     = "INGRESS"
   source_ranges = [var.subnet_cidr]
   target_tags   = ["story-node"]
 
