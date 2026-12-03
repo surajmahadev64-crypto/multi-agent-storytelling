@@ -48,3 +48,5 @@ Stop the Docker deployment first to free port 8080.
 Open http://localhost:8080 and generate a scene. Press Ctrl-C to stop the native app.
 
 Cloud tasks for Persons 2–4 are in CLOUD HANDOFF.txt.
+
+Cloud setup is prepared in cloud/. Read cloud/START HERE.txt for the later deployment and cloud/READINESS.txt for the internal review results.

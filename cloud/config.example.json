@@ -1,0 +1,15 @@
+{
+  "project_id": "YOUR_GCP_PROJECT_ID",
+  "region": "YOUR_GCP_REGION",
+  "network_id": "projects/YOUR_GCP_PROJECT_ID/global/networks/story-private-vpc",
+  "node_service_account_email": "story-node@YOUR_GCP_PROJECT_ID.iam.gserviceaccount.com",
+  "nodes": [
+    {"name": "story-node-1", "zone": "YOUR_GCP_REGION-b", "ip": "NODE_1_PRIVATE_IP"},
+    {"name": "story-node-2", "zone": "YOUR_GCP_REGION-c", "ip": "NODE_2_PRIVATE_IP"},
+    {"name": "story-node-3", "zone": "YOUR_GCP_REGION-d", "ip": "NODE_3_PRIVATE_IP"}
+  ],
+  "repository_id": "story-images",
+  "database_instance_name": "story-postgres",
+  "model_mode": "simulated",
+  "model_id": ""
+}

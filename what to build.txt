@@ -120,3 +120,6 @@ Show real AI generation, reviews, a revision, matching readers, three-node place
 Check an existing story before and after each failure, then request a new scene. Save commands, outputs, screenshots and the image version in one evidence folder.
 
 After recording, Person 3 removes app workloads and scaling. Person 4 removes monitoring and database resources and their private service connection. Person 3 completes cluster cleanup. Person 2 then removes VMs and networking. Person 1 checks the final resource inventory with the owners.
+
+Implementation update
+Person 2 has supplied a handoff. Persons 3 and 4 configuration is now prepared under cloud/. See cloud/READINESS.txt and use cloud/START HERE.txt for integration.

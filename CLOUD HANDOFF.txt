@@ -61,3 +61,5 @@ Use a target of one eligible queued job per worker, minimum one and maximum two 
 
 Everyone shares configuration, run instructions and actual results.
 Person 1 checks the saved story before and after the combined recovery checks.
+
+Cloud setup is prepared in cloud/. Read cloud/START HERE.txt for the later deployment and cloud/READINESS.txt for the internal review results.

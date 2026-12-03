@@ -1,0 +1,39 @@
+AFTER DEPLOYMENT — CHECK, RECORD AND CLEAN UP
+
+These are future operational steps. The internal review does not execute them.
+
+1. Check nodes and workloads
+Run python3 cloud/setup.py status. Confirm three Ready nodes, two available web replicas and available workers for all four roles. Inspect pod host placement. Connect through python3 cloud/setup.py open and follow the reader steps in START HERE.txt at the repository root.
+
+2. Check the story
+Create a room, open two readers before requesting a scene and open a third reader afterwards. Compare exact text and version. Inspect reviews and any revisions. Retry the same request UUID through the API and verify one effect. Submit competing turns and compare accepted versions with event history. Record the actual model mode.
+
+3. Check scale-out
+On node 1, run sudo k3s kubectl -n story get deployments -w. Generate enough concurrent room requests to sustain a backlog. Observe ready workers increasing from one to two. Stop load and observe the minimum after autoscaler stabilisation. A desired count alone does not establish that a second worker is ready.
+
+4. Check monitoring
+Run python3 cloud/setup.py grafana. Open http://127.0.0.1:3000. Obtain the admin credential privately from the monitoring namespace. Show Story agents with the same load interval visible. Confirm Prometheus targets are healthy. Export screenshots before removing the stack.
+
+5. Check faults one at a time
+Interrupt one worker while it owns a pending task. Check that another worker completes the turn once after its lease becomes claimable. Stop node 3 through GCP, check that the two remaining servers continue, and verify old story state and a new request. Restart node 3 and wait for all nodes to become Ready before continuing.
+
+For database failover, use the confirmed project and instance name from .local/cloud/deployment.json.
+
+  gcloud sql instances failover INSTANCE_NAME --project=PROJECT_ID
+
+Probe the API during the switch. Record service interruption separately from the time taken by the GCP operation. Check an existing room and a new request after recovery. List backups and perform a restore exercise into a separate destination if claiming restoration has been demonstrated.
+
+Save the configuration revision, image version, commands, workloads, timings, screenshots and actual outcomes together.
+
+CLEANUP AFTER RECORDING
+
+Preserve the private operator state and coordinate with the resource owners. On node 1, delete the story namespace, then uninstall Helm releases metrics in monitoring and keda in keda. Disable story-registry.timer on all three nodes. Remove K3s using its uninstall script on each node when the cluster is no longer needed.
+
+From the same checkout and operator state used for deployment, remove Persons 4 and 3 resources using their configured local backends.
+
+  terraform -chdir=cloud/person4-data-monitoring/terraform destroy -var-file=../../../.local/cloud/person4.tfvars.json
+  terraform -chdir=cloud/person3-cluster/terraform destroy -var-file=../../../.local/cloud/person3.tfvars.json
+
+Read each destroy plan before confirmation. If a private service connection remains in use while SQL deletion finalises, retain state and retry its removal once the dependency is released.
+
+Person 2 removes their VMs, network and associated resources using their original state after the database/private service connection and cluster are gone. Inventory all owned resources, disks, registry contents and retained SQL backups. Record the actual remaining inventory.

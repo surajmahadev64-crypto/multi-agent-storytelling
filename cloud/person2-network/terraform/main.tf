@@ -73,6 +73,13 @@ resource "google_project_iam_member" "node_monitoring" {
   member  = "serviceAccount:${google_service_account.node.email}"
 }
 
+resource "google_project_iam_member" "vertex_ai_user" {
+  count   = var.grant_vertex_ai_user ? 1 : 0
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = "serviceAccount:${google_service_account.node.email}"
+}
+
 resource "google_project_iam_member" "artifact_registry_reader" {
   count   = var.artifact_registry_project_id == "" ? 0 : 1
   project = var.artifact_registry_project_id
@@ -90,6 +97,15 @@ locals {
 
 resource "google_compute_instance" "node" {
   for_each = local.nodes
+
+  depends_on = [google_compute_router_nat.private]
+
+  lifecycle {
+    precondition {
+      condition     = startswith(each.value, "${var.region}-")
+      error_message = "Each VM zone must belong to the selected region."
+    }
+  }
 
   name         = each.key
   machine_type = var.machine_type

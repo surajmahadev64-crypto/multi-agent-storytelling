@@ -1,0 +1,19 @@
+PERSON 3 — CLUSTER, DEPLOYMENT AND SCALING
+
+Delivery
+Three-server K3s bootstrap, private image registry, application image build, renewable image-pull credentials, schema initialisation, web/worker deployment and KEDA scaling.
+
+Inputs
+Person 2's project, region, network and three running private VMs with their attached identity. Person 4's database connection is read from its private Terraform output during deployment.
+
+Ownership
+terraform/ manages the registry and a repository-scoped writer grant for the node identity. The first node builds the image. All three nodes refresh their pull secret every 20 minutes using the attached identity, so container restarts can continue after the original token expires.
+
+bootstrap.sh installs pinned K3s on the supplied hosts. render.py produces the schema Job, two web replicas, four role deployments, internal services, a web disruption budget, four KEDA rules and monitoring targets. Deployment order initialises the schema before workers start.
+
+Workers scale from one to two using eligible queued jobs for their role. Worker replicas are controlled by KEDA. Resource settings and soft topology spreading allow scheduling across the three hosts. Node-unreachable tolerations are 30 seconds. Actual recovery also includes node-failure detection, scheduling and the 60-second application job lease.
+
+Usage
+Use cloud/setup.py from the repository root as described in cloud/START HERE.txt. Private registry/backend state is under .local/cloud. Preserve it between runs.
+
+Internal review is recorded in cloud/READINESS.txt. Live rollout, placement, scale-out, recovery and model access need the later deployment checks.

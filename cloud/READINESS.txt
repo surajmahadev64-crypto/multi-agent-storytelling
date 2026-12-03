@@ -1,0 +1,48 @@
+READY FOR DEPLOYMENT — INTERNAL REVIEW PASSED
+Review date 3 December 2026
+
+Person 2 decision
+Reuse Person 2's contribution from merged revision 4807ed4. Its private network, NAT, IAP access, three-zone VM layout, node identity and outputs fit the app. A second network implementation is unnecessary.
+
+The incoming HANDOFF.txt reports a deployed environment. This review inspected its source and recorded claims. It made no live GCP inventory or SSH checks. Person 2's recorded SSH and NAT tests covered node 1. Check all three hosts when deployment is authorised.
+
+Small Person 2 fixes
+- Connected the existing grant_vertex_ai_user flag to an optional IAM binding. It remains false by default.
+- Made VM creation depend on NAT readiness.
+- Added a zone/region precondition and project/region outputs.
+
+Person 3 completed
+Registry provisioning and repository-scoped node access, three-server K3s bootstrap, image build, renewable registry credentials on all nodes, schema Job, web and role deployments, private services, probes, resource settings, placement, KEDA scaling and the shared setup command.
+
+Person 4 completed
+Private regional Cloud SQL PostgreSQL, service networking, database/user creation, encrypted connections, backup/PITR settings, monitoring values, dashboards and matching web/worker ServiceMonitor resources.
+
+Checks passed
+- Terraform formatting and validation for all three components.
+- Python compilation and shell syntax.
+- Pinned K3s release availability and pinned Helm chart availability.
+- Local rendering of KEDA and kube-prometheus-stack.
+- Schema checks for 19 application resources and 126 rendered Helm resources, using the Kubernetes OpenAPI and chart CRD schemas. Sixteen custom resource schemas were loaded. The validator accounted for Kubernetes int-or-string, quantity and optional-null representations. Cluster admission policies remain a runtime check.
+- Mocked deployment and repeat-deployment walkthroughs, covering 98 simulated command invocations. Checked Person 2 state isolation, stable join tokens passed through stdin, placeholder rejection and failed schema Job retry. This walkthrough used mock command responses.
+- Git whitespace checks and app configuration/secret references.
+
+Review commands
+  python3 cloud/setup.py review
+  terraform fmt -check -recursive cloud
+
+Extra schema and mock checks were run from ignored .local/cloud review files. Test fixtures, generated manifests, Terraform state, plans and credentials are excluded from the repository.
+
+Deployment-day inputs
+Confirm the current cloud project, region, VM inventory, identity and operator access. Fill cloud/config.json. Keep simulated mode until Vertex AI permissions, model availability and applicable credit coverage are confirmed. Preserve Person 2's original Terraform state and the operator's separate Persons 3–4 state.
+
+Deployment-day verification
+Live connectivity, container image build, cluster installation, story generation, actual scaling, metric ingestion, recovery, failover, backup creation and restore behaviour require the later deployment. cloud/RUNTIME CHECKS.txt describes those checks and cleanup.
+
+No Terraform plan/apply, cloud resource change, remote bootstrap, container service or model inference was executed during this review.
+
+Primary technical references
+K3s host requirements https://docs.k3s.io/installation/requirements
+K3s embedded-etcd HA https://docs.k3s.io/datastore/ha-embedded
+KEDA PostgreSQL configuration https://keda.sh/docs/2.21/scalers/postgresql/
+Artifact Registry authentication https://docs.cloud.google.com/artifact-registry/docs/docker/authentication
+Cloud SQL Terraform settings https://registry.terraform.io/providers/hashicorp/google/6.50.0/docs/resources/sql_database_instance

@@ -8,3 +8,6 @@ __pycache__/
 .story/
 .terraform/
 *.tfstate*
+*.tfplan
+cloud/config.json
+crash.log

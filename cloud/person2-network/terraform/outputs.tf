@@ -1,3 +1,11 @@
+output "project_id" {
+  value = var.project_id
+}
+
+output "region" {
+  value = var.region
+}
+
 output "network_name" {
   value = google_compute_network.private.name
 }

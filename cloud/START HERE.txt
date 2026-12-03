@@ -1,0 +1,39 @@
+CLOUD SETUP — PERSONS 2, 3 AND 4
+
+Current status
+Prepared for deployment after internal review. Read READINESS.txt for the checks and remaining live verification.
+
+Person 2's handoff reports existing private VMs. Reuse them. The setup command creates the registry and database and installs the cluster/application on the supplied hosts.
+
+Review again without deploying
+
+From the repository root, using Python 3.11+, Terraform 1.5+ and Helm, run this command on Mac or Linux.
+
+  python3 cloud/setup.py review
+
+It downloads providers/charts and renders files locally. It requires no GCP credentials.
+
+Prepare for a later deployment
+
+1. Copy cloud/config.example.json to cloud/config.json.
+2. Ask the cloud owner to confirm the current project, region, network, VM addresses and attached identity. Fill those values in config.json using Person 2's outputs or verified handoff.
+3. Keep model_mode set to simulated until Vertex AI access and applicable credits are confirmed.
+4. Have the operator authenticate Google Cloud CLI. They need IAP/OS Login sudo access to the VMs and permission to manage APIs, the registry and its IAM, private service networking and Cloud SQL.
+5. Enable compute, iam, iap, cloudresourcemanager, artifactregistry, sqladmin and servicenetworking APIs before requesting a plan. Enable aiplatform before live inference.
+
+Future commands — run only when deployment is wanted
+
+  python3 cloud/setup.py plan
+  python3 cloud/setup.py deploy
+  python3 cloud/setup.py status
+  python3 cloud/setup.py open
+
+Plan previews the registry/database changes. Deploy creates those resources, builds the app image on node 1 and installs K3s, KEDA, monitoring and the app. It regenerates and applies plans for the current configuration. Open maintains the private browser tunnel.
+
+Person 2's VMs, network and Terraform state stay under their owner. Keep the operator's .local/cloud directory for subsequent changes and cleanup. It holds private state, saved plans and join credentials.
+
+Live Vertex AI
+
+Ask Person 2 to enable grant_vertex_ai_user in their existing Terraform state and apply that permission change. Confirm the model is accessible. Then set model_mode to live, set model_id and redeploy. The same project is used for the model requests.
+
+Read person3-cluster/HANDOFF.txt and person4-data-monitoring/HANDOFF.txt for component ownership. RUNTIME CHECKS.txt gives the later demonstration and cleanup steps.

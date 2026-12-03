@@ -1,0 +1,18 @@
+PERSON 4 — DATABASE AND MONITORING
+
+Delivery
+Private Cloud SQL PostgreSQL 16, regional high availability, encrypted connections, seven retained automated backups and seven days of transaction logs for point-in-time recovery. Private service connectivity consumes Person 2's existing network.
+
+terraform/ owns the allocated service range, private service connection, database instance, story database and story user. The generated password and connection URL are sensitive Terraform values. cloud/setup.py reads the URL into a Kubernetes Secret through SSH stdin. Private state stays under .local/cloud.
+
+Person 1's schema is applied by Person 3's schema Job. This component supplies the database service and credentials.
+
+Monitoring
+monitoring/values.yaml configures the pinned kube-prometheus-stack. monitoring/dashboard.py creates the Story agents dashboard with replicas, CPU, inference calls and p95 inference-call latency. Worker counters count validated draft/review calls. Accepted turn throughput must be measured from completed turns or committed events.
+
+Both worker and web services have matching ServiceMonitor resources. Grafana and the app use private services and SSH tunnels. Run python3 cloud/setup.py grafana to maintain the dashboard tunnel. The generated Grafana admin password is in the metrics-grafana Kubernetes Secret in namespace monitoring.
+
+Current monitoring uses ephemeral Prometheus/Grafana storage with a two-day retention target. Dashboard configuration is recreated from source. Export recording evidence before cleanup. Private availability and backup settings support recovery, while a restore test is a separate exercise from configuration validation.
+
+Usage
+Use cloud/setup.py and cloud/RUNTIME CHECKS.txt. Internal review is recorded in cloud/READINESS.txt. Connectivity, actual backup creation, failover, restoration and metric ingestion need deployment-day evidence.
